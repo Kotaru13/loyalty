@@ -1,0 +1,21 @@
+@page
+@model RulesPage
+<h1>Правила начисления</h1>
+<p>Чтобы изменить правило, отправьте форму с тем же ID.</p>
+<form method="post" asp-page-handler="Save">
+<input name="Id" placeholder="ID (П-7)" required>
+<select name="Category">@foreach (var c in Rules.Categories) { <option>@c</option> }</select>
+<select name="Level"><option>Все</option><option>Классический</option><option>Серебро</option><option>Золото</option></select>
+<input name="Percent" type="number" step="0.1" min="0" placeholder="%" required>
+<input name="MinAmount" type="number" min="0" placeholder="Мин. корзина" required>
+<input name="Multiplier" type="number" step="0.1" min="0" value="1" required>
+<input name="ActiveFrom" type="date" required><button>Сохранить</button></form>
+<table><tr><th>ID</th><th>Категория</th><th>Уровень</th><th>%</th><th>Мин.</th><th>Множитель</th><th>С даты</th><th></th></tr>
+@foreach (var r in Model.Db.Rules.OrderBy(r => r.Id).ToList()) {
+<tr><td>@r.Id</td><td>@r.Category</td><td>@r.Level</td><td>@r.Percent</td><td>@r.MinAmount</td><td>@r.Multiplier</td><td>@r.ActiveFrom.ToString("dd.MM.yyyy")</td>
+<td><form method="post" asp-page-handler="Delete"><button name="id" value="@r.Id">Удалить</button></form></td></tr>
+}</table>
+<h2>Новая покупка</h2>
+<form method="post" asp-page-handler="Buy"><input name="extId" placeholder="Внешний ID" required><input name="card" placeholder="Номер карты" required>
+<input name="amount" type="number" step="0.01" placeholder="Сумма" required><select name="category">@foreach (var c in Rules.Categories) { <option>@c</option> }</select><button>Начислить</button></form>
+<p><b>@Model.Message</b></p>

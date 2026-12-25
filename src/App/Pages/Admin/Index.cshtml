@@ -1,0 +1,10 @@
+@page
+@model AdminImport
+<h1>Импорт Excel</h1>
+<form method="post" enctype="multipart/form-data"><input type="file" name="file" accept=".xlsx" required><button>Импортировать</button></form>
+<p><b>@Model.Message</b></p>
+@foreach (var r in Model.Db.Imports.OrderByDescending(r => r.Id).ToList()) {
+    <h3>@r.TimeUtc.ToString("dd.MM.yyyy HH:mm") UTC</h3>
+    <p>Добавлено покупок: @r.Added, уже были в БД: @r.Duplicates, ошибок: @r.Errors</p>
+    <pre>@r.Report</pre>
+}

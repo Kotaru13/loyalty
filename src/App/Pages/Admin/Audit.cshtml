@@ -1,0 +1,13 @@
+@page
+@inject Db Db
+@{
+    var ip = Request.Query["ip"].ToString().Trim();
+    var res = Request.Query["result"].ToString().Trim();
+    var q = Db.Audits.AsQueryable();
+    if (ip != "") { q = q.Where(a => a.Ip == ip); }
+    if (res != "") { q = q.Where(a => a.Result.Contains(res)); }
+}
+<h1>Журнал доступа</h1>
+<form><input name="ip" placeholder="IP" value="@ip"><input name="result" placeholder="Результат (отказ)" value="@res"><button>Фильтр</button></form>
+<table><tr><th>Время (UTC)</th><th>IP</th><th>Действие</th><th>Результат</th></tr>
+@foreach (var a in q.OrderByDescending(a => a.Id).Take(200).ToList()) { <tr><td>@a.TimeUtc.ToString("dd.MM HH:mm:ss")</td><td>@a.Ip</td><td>@a.Action</td><td>@a.Result</td></tr> }</table>

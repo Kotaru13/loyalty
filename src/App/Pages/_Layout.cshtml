@@ -1,0 +1,6 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Лояльность</title><link rel="icon" href="data:,">
+<style>body{font-family:system-ui,sans-serif;max-width:960px;margin:auto;padding:16px}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid #ccc;padding:6px;text-align:left}input,select,button{padding:6px;margin:2px}nav a{margin-right:12px}.w{overflow-x:auto}pre{white-space:pre-wrap}</style></head><body>
+@if (Context.Request.Path.StartsWithSegments("/Admin")) {
+<nav><a href="/Admin">Импорт</a><a href="/Admin/Rules">Правила и покупки</a><a href="/Admin/Report">Отчёт</a><a href="/Admin/Access">Доступ</a><a href="/Admin/Audit">Аудит</a></nav>
+}
+<div class="w">@RenderBody()</div></body></html>

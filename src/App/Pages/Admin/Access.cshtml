@@ -1,0 +1,12 @@
+@page
+@model AccessPage
+<h1>Доступ по IP (сессии)</h1>
+<form method="post" asp-page-handler="Add"><input name="ip" placeholder="IP телефона" required>
+<select name="memberId">@foreach (var m in Model.Db.Members.OrderBy(m => m.Id).ToList()) { <option value="@m.Id">@m.Card @m.Name</option> }</select>
+<input name="hours" type="number" value="24" min="1" max="720"> ч <button>Добавить или продлить</button></form>
+<p><b>@Model.Message</b></p>
+<table><tr><th>IP</th><th>Роль</th><th>Участник</th><th>Действует до (UTC)</th><th>Последний запрос</th><th></th></tr>
+@foreach (var b in Model.Db.Bindings.OrderBy(b => b.Id).ToList()) {
+<tr><td>@b.Ip</td><td>@b.Role</td><td>@b.MemberId</td><td>@(b.ExpiresUtc?.ToString("dd.MM HH:mm") ?? "бессрочно")</td><td>@b.LastSeenUtc?.ToString("dd.MM HH:mm")</td>
+<td>@if (b.Role != "admin") { <form method="post" asp-page-handler="Delete"><button name="id" value="@b.Id">Удалить</button></form> }</td></tr>
+}</table>

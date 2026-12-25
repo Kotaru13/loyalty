@@ -1,0 +1,20 @@
+# Windows: db и app в Docker Desktop, nginx запускается в самой Windows
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_PASSWORD: loyalty, POSTGRES_DB: loyalty }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d loyalty"]
+      interval: 3s
+      retries: 30
+  app:
+    build: .
+    environment:
+      ConnectionStrings__Db: Host=db;Database=loyalty;Username=postgres;Password=loyalty
+      TrustedProxy: "*"   # безопасно только потому, что порт открыт лишь на 127.0.0.1
+    volumes: ["./data:/data:ro"]
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: { db: { condition: service_healthy } }
+    restart: on-failure
+volumes: { pgdata: {} }

@@ -1,0 +1,20 @@
+@page
+@inject Db Db
+@{
+    var b = (Binding)HttpContext.Items["binding"];
+    var me = Db.Members.FirstOrDefault(m => m.Id == b.MemberId);
+    var card = Request.Query["card"].ToString().Trim();
+    var denied = card != "" && card != me?.Card;   // чужая карта не выбирается из БД
+    if (denied) { HttpContext.Items["result"] = "отказ: чужая карта"; }
+}
+<h1>Моя карта</h1>
+<form><input name="card" placeholder="Номер карты" value="@card"><button>Найти</button></form>
+@if (me == null) { <p>К этому телефону карта ещё не привязана. Обратитесь к администратору.</p> }
+else if (denied) { <p><b>Карта не найдена или недоступна.</b></p> }
+else {
+    <p>@me.Card, @me.Name<br>Уровень: <b>@me.Level</b><br>Баланс: <b>@me.Points</b> баллов</p>
+    <table><tr><th>Дата</th><th>Категория</th><th>Сумма, ₽</th><th>Баллы</th></tr>
+    @foreach (var p in Db.Purchases.Where(p => p.MemberId == me.Id).OrderByDescending(p => p.Date).ToList()) {
+        <tr><td>@p.Date.ToString("dd.MM.yyyy")</td><td>@p.Category</td><td>@p.Amount</td><td>@p.Points</td></tr>
+    }</table>
+}

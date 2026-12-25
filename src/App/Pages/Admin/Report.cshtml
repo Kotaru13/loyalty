@@ -1,0 +1,12 @@
+@page
+@inject Db Db
+@{
+    var month = DateOnly.TryParse(Request.Query["month"] + "-01", out var d) ? d : new DateOnly(2026, 11, 1);
+    var end = month.AddMonths(1);
+    var list = Db.Purchases.Where(p => p.Date >= month && p.Date < end).ToList();
+}
+<h1>Начисления за месяц</h1>
+<form><input type="month" name="month" value="@month.ToString("yyyy-MM")"><button>Показать</button></form>
+<table><tr><th>Категория</th><th>Покупок</th><th>Сумма, ₽</th><th>Баллы</th></tr>
+@foreach (var g in list.GroupBy(p => p.Category)) { <tr><td>@g.Key</td><td>@g.Count()</td><td>@g.Sum(p => p.Amount)</td><td>@g.Sum(p => p.Points)</td></tr> }
+<tr><th>Итого</th><th>@list.Count</th><th>@list.Sum(p => p.Amount)</th><th>@list.Sum(p => p.Points)</th></tr></table>
